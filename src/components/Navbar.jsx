@@ -29,10 +29,19 @@ const Navbar = () => {
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-        <a href="#" className="flex items-center gap-2 group">
-          <Code2 className="w-8 h-8 text-primary group-hover:text-accent transition-colors duration-300" />
-          <span className="font-mono font-bold text-xl tracking-tighter">
-            Kadari<span className="text-primary">.dev</span>
+        <a href="#" className="flex items-center gap-2.5 group">
+          <div className="relative flex items-center justify-center">
+            <Code2 className="w-7 h-7 text-primary group-hover:text-cyan-400 transition-colors duration-300" />
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 animate-ping opacity-75"></span>
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"></span>
+          </div>
+          <span className="font-mono font-bold text-xl tracking-tight text-gray-200 group-hover:text-white transition-all duration-300 flex items-center">
+            <span className="text-gray-500 group-hover:text-primary transition-colors">&lt;</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-primary to-pink-400 font-extrabold px-0.5">
+              Uday
+            </span>
+            <span className="text-cyan-400">.ai</span>
+            <span className="text-gray-500 group-hover:text-primary transition-colors ml-0.5">/&gt;</span>
           </span>
         </a>
 
