@@ -6,15 +6,13 @@ const AudioPlayer = () => {
   const audioRef = useRef(null);
 
   useEffect(() => {
-    // Attempt to play immediately on load
     const attemptPlay = async () => {
       if (audioRef.current) {
         try {
           await audioRef.current.play();
           setIsPlaying(true);
-        } catch (error) {
+        } catch {
           console.warn("Browser blocked autoplay. Waiting for user interaction.");
-          // Fallback: wait for first click if autoplay is blocked
           const handleFirstInteraction = () => {
             if (!isPlaying && audioRef.current) {
               audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
@@ -49,13 +47,13 @@ const AudioPlayer = () => {
           e.stopPropagation();
           toggleMute();
         }}
-        className="glass-card p-3 rounded-full hover:bg-white/10 transition-colors flex items-center justify-center animate-pulse-glow"
+        className="bg-[#F9FBFD] border border-[#9DB8CA] hover:border-[#1D3547] p-3 transition-colors flex items-center justify-center cursor-pointer"
         aria-label="Toggle Audio"
       >
         {isPlaying ? (
-          <Volume2 className="w-6 h-6 text-primary" />
+          <Volume2 className="w-5 h-5 text-[#1E5F8A]" />
         ) : (
-          <VolumeX className="w-6 h-6 text-gray-400" />
+          <VolumeX className="w-5 h-5 text-[#607585]" />
         )}
       </button>
     </div>

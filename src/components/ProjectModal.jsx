@@ -1,25 +1,21 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  X, 
-  ExternalLink, 
-  CheckCircle2, 
-  AlertCircle, 
-  Sparkles, 
-  Cpu, 
-  Layers, 
-  UserCheck, 
-  BookOpen, 
-  ArrowRight, 
-  Globe, 
-  ShieldCheck,
-  GitBranch,
+import {
+  X,
+  ExternalLink,
+  CheckCircle2,
+  AlertCircle,
+  Sparkles,
+  Cpu,
+  Layers,
+  UserCheck,
+  BookOpen,
+  ArrowRight,
   Star
 } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa';
 
 const ProjectModal = ({ project, isOpen, onClose }) => {
-  // Handle ESC key to close
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -48,84 +44,78 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/80 backdrop-blur-md cursor-pointer"
+            className="fixed inset-0 bg-[#1D3547]/60 backdrop-blur-[2px] cursor-pointer"
           />
 
-          {/* Modal Container */}
+          {/* Modal Container — Coastal Sky Case Study Sheet */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.98, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="relative w-full max-w-4xl bg-surface border border-white/15 rounded-3xl shadow-2xl overflow-hidden z-10 my-8 max-h-[90vh] flex flex-col"
+            exit={{ opacity: 0, scale: 0.98, y: 14 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="relative w-full max-w-4xl bg-[#EAF2F7] border border-[#9DB8CA] shadow-2xl overflow-hidden z-10 my-8 max-h-[90vh] flex flex-col"
           >
-            {/* Header Ambient Glow */}
-            <div className={`absolute top-0 left-0 right-0 h-40 bg-gradient-to-b ${project.gradient || 'from-primary/20 to-transparent'} pointer-events-none opacity-40`}></div>
-
-            {/* Sticky Header Bar */}
-            <div className="relative z-10 px-6 sm:px-8 pt-6 pb-4 border-b border-white/10 flex items-start justify-between gap-4">
+            {/* Header Bar */}
+            <div className="px-6 sm:px-8 pt-7 pb-5 border-b border-[#C2D5E2] bg-[#F9FBFD] flex items-start justify-between gap-4">
               <div>
-                <div className="flex flex-wrap items-center gap-2 mb-2">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
                   {project.badge && (
-                    <span className="px-3 py-0.5 rounded-full bg-primary/10 border border-primary/30 text-primary text-xs font-mono font-medium">
+                    <span className="px-2.5 py-0.5 bg-[#E4EFF5] border border-[#B5CDDC] text-[#1E5F8A] text-[11px] font-mono font-medium">
                       {project.badge}
                     </span>
                   )}
                   {project.isLive && (
-                    <span className="px-3 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span className="px-2.5 py-0.5 bg-[#DCECE3] border border-[#B1D0BF] text-[#2A6248] text-[11px] font-mono inline-flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#2A6248]" />
                       Live Deployment
                     </span>
                   )}
                   {project.stars > 0 && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-yellow-300 text-xs font-mono flex items-center gap-1">
-                      <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                    <span className="px-2 py-0.5 bg-[#EAF2F7] border border-[#C2D5E2] text-[#415666] text-[11px] font-mono inline-flex items-center gap-1">
+                      <Star className="w-3 h-3 fill-[#1E5F8A] text-[#1E5F8A]" />
                       {project.stars}
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                <h3 className="font-display text-2xl sm:text-4xl font-normal text-[#1A2B38] tracking-tight leading-tight">
                   {project.displayName || project.name}
                 </h3>
-                <p className="text-gray-400 text-sm mt-1 leading-relaxed">
+                <p className="text-[#415666] text-sm sm:text-base mt-2 leading-relaxed max-w-2xl">
                   {project.tagline || project.description}
                 </p>
               </div>
 
-              {/* Close Button */}
               <button
                 onClick={onClose}
-                className="p-2.5 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 hover:text-white text-gray-400 transition-colors shrink-0"
+                className="p-2 border border-[#C2D5E2] hover:border-[#1D3547] text-[#415666] hover:text-[#1A2B38] bg-[#EAF2F7] transition-colors shrink-0 cursor-pointer"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Scrollable Modal Body */}
-            <div className="p-6 sm:p-8 overflow-y-auto space-y-8 relative z-10 text-gray-300 text-sm sm:text-base leading-relaxed">
-              
-              {/* Problem & Solution Grid */}
-              <div className="grid md:grid-cols-2 gap-6">
-                {/* The Problem */}
-                <div className="p-5 rounded-2xl bg-white/5 border border-white/10 relative overflow-hidden">
-                  <div className="flex items-center gap-2.5 text-rose-400 font-mono text-xs uppercase tracking-wider mb-2.5 font-bold">
+            {/* Scrollable Body */}
+            <div className="p-6 sm:p-8 overflow-y-auto space-y-8 text-[#415666] text-sm sm:text-base leading-relaxed">
+
+              {/* Problem & Solution */}
+              <div className="grid md:grid-cols-2 border border-[#C2D5E2] divide-y md:divide-y-0 md:divide-x divide-[#C2D5E2] bg-[#F9FBFD]">
+                <div className="p-6">
+                  <div className="flex items-center gap-2 text-[#1E5F8A] font-mono text-[11px] uppercase tracking-wider mb-2.5 font-medium">
                     <AlertCircle className="w-4 h-4" />
                     <span>The Problem</span>
                   </div>
-                  <p className="text-gray-300 text-sm leading-relaxed">
-                    {project.problem || "Addressing real-world workflow inefficiencies and technical gaps."}
+                  <p className="text-[#1F3443] text-sm leading-relaxed">
+                    {project.problem || 'Addressing real-world workflow inefficiencies and technical gaps.'}
                   </p>
                 </div>
 
-                {/* The Solution */}
-                <div className="p-5 rounded-2xl bg-white/5 border border-white/10 relative overflow-hidden">
-                  <div className="flex items-center gap-2.5 text-emerald-400 font-mono text-xs uppercase tracking-wider mb-2.5 font-bold">
+                <div className="p-6">
+                  <div className="flex items-center gap-2 text-[#2A6248] font-mono text-[11px] uppercase tracking-wider mb-2.5 font-medium">
                     <CheckCircle2 className="w-4 h-4" />
                     <span>The Solution</span>
                   </div>
-                  <p className="text-gray-300 text-sm leading-relaxed">
+                  <p className="text-[#1F3443] text-sm leading-relaxed">
                     {project.solution || project.description}
                   </p>
                 </div>
@@ -134,14 +124,14 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
               {/* Key Features */}
               {project.keyFeatures && project.keyFeatures.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-mono uppercase tracking-wider text-primary mb-3 flex items-center gap-2 font-bold">
-                    <Sparkles className="w-4 h-4" />
+                  <h4 className="text-xs font-mono uppercase tracking-[0.14em] text-[#1A2B38] mb-3.5 flex items-center gap-2 font-medium">
+                    <Sparkles className="w-4 h-4 text-[#1E5F8A]" />
                     <span>Key Technical Features</span>
                   </h4>
                   <div className="grid sm:grid-cols-2 gap-2.5">
                     {project.keyFeatures.map((feat, i) => (
-                      <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/5 flex items-start gap-2.5 text-xs sm:text-sm text-gray-200">
-                        <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                      <div key={i} className="p-3.5 bg-[#F9FBFD] border border-[#C2D5E2] flex items-start gap-2.5 text-xs sm:text-sm text-[#1F3443]">
+                        <CheckCircle2 className="w-4 h-4 text-[#2A6248] shrink-0 mt-0.5" />
                         <span>{feat}</span>
                       </div>
                     ))}
@@ -149,28 +139,28 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                 </div>
               )}
 
-              {/* Architecture & Flow */}
+              {/* System Architecture */}
               {project.architecture && project.architecture.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-mono uppercase tracking-wider text-secondary mb-3 flex items-center gap-2 font-bold">
-                    <Cpu className="w-4 h-4" />
-                    <span>System Architecture & Data Flow</span>
+                  <h4 className="text-xs font-mono uppercase tracking-[0.14em] text-[#1A2B38] mb-3.5 flex items-center gap-2 font-medium">
+                    <Cpu className="w-4 h-4 text-[#1E5F8A]" />
+                    <span>System Architecture &amp; Data Flow</span>
                   </h4>
-                  <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                  <div className="p-5 bg-[#EFE9DD] border border-[#CFC6B6]">
+                    <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
                       {project.architecture.map((node, i) => (
                         <React.Fragment key={i}>
-                          <div className="flex-1 p-3 rounded-xl bg-black/40 border border-white/10 text-center">
-                            <span className="text-xs font-mono text-primary font-bold block mb-1">
+                          <div className="flex-1 p-3.5 bg-[#F9FBFD] border border-[#C2D5E2] text-center">
+                            <span className="text-[11px] font-mono text-[#1E5F8A] font-medium block mb-1">
                               {node.step}
                             </span>
-                            <span className="text-[11px] text-gray-400 leading-tight block">
+                            <span className="text-[11px] text-[#415666] leading-snug block">
                               {node.detail}
                             </span>
                           </div>
                           {i < project.architecture.length - 1 && (
-                            <div className="hidden md:flex text-gray-500 justify-center">
-                              <ArrowRight className="w-4 h-4 text-gray-400" />
+                            <div className="hidden md:flex justify-center shrink-0">
+                              <ArrowRight className="w-4 h-4 text-[#607585]" />
                             </div>
                           )}
                         </React.Fragment>
@@ -180,28 +170,28 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                 </div>
               )}
 
-              {/* My Role & Contribution */}
+              {/* Role */}
               <div>
-                <h4 className="text-xs font-mono uppercase tracking-wider text-pink-400 mb-2 flex items-center gap-2 font-bold">
-                  <UserCheck className="w-4 h-4" />
-                  <span>My Contribution & Role</span>
+                <h4 className="text-xs font-mono uppercase tracking-[0.14em] text-[#1A2B38] mb-2.5 flex items-center gap-2 font-medium">
+                  <UserCheck className="w-4 h-4 text-[#1E5F8A]" />
+                  <span>My Contribution &amp; Role</span>
                 </h4>
-                <div className="p-4 rounded-xl bg-white/5 border border-white/5 text-sm text-gray-300">
-                  {project.myRole || "Designed, developed, and deployed the application architecture."}
+                <div className="p-4 bg-[#F9FBFD] border border-[#C2D5E2] text-sm text-[#1F3443]">
+                  {project.myRole || 'Designed, developed, and deployed the application architecture.'}
                 </div>
               </div>
 
-              {/* Technologies */}
+              {/* Tech Stack */}
               <div>
-                <h4 className="text-xs font-mono uppercase tracking-wider text-cyan-400 mb-3 flex items-center gap-2 font-bold">
-                  <Layers className="w-4 h-4" />
+                <h4 className="text-xs font-mono uppercase tracking-[0.14em] text-[#1A2B38] mb-3 flex items-center gap-2 font-medium">
+                  <Layers className="w-4 h-4 text-[#1E5F8A]" />
                   <span>Technology Stack</span>
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {project.technologies?.map((tech, i) => (
-                    <span 
+                    <span
                       key={i}
-                      className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-gray-200 hover:border-primary/40 transition-colors"
+                      className="px-3 py-1 bg-[#F9FBFD] border border-[#C2D5E2] text-xs font-mono text-[#1F3443]"
                     >
                       {tech}
                     </span>
@@ -209,15 +199,15 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                 </div>
               </div>
 
-              {/* Technical Takeaways / Learning */}
+              {/* Engineering Takeaway */}
               {project.learning && (
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-primary/10 via-secondary/10 to-transparent border border-white/10 flex items-start gap-3">
-                  <BookOpen className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                <div className="p-5 bg-[#D9EAF4] border-l-2 border-[#1E5F8A] flex items-start gap-3">
+                  <BookOpen className="w-5 h-5 text-[#1E5F8A] shrink-0 mt-0.5" />
                   <div>
-                    <h5 className="text-xs font-mono uppercase tracking-wider text-white font-bold mb-1">
+                    <h5 className="text-xs font-mono uppercase tracking-wider text-[#1A2B38] font-medium mb-1">
                       Engineering Takeaway
                     </h5>
-                    <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#1F3443] leading-relaxed">
                       {project.learning}
                     </p>
                   </div>
@@ -226,10 +216,10 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
 
             </div>
 
-            {/* Modal Sticky Footer Actions */}
-            <div className="relative z-10 px-6 sm:px-8 py-5 border-t border-white/10 bg-surface flex flex-wrap items-center justify-between gap-4">
-              <div className="text-xs font-mono text-gray-400">
-                Source: <span className="text-gray-200">KadariUday/{project.repoName}</span>
+            {/* Footer Actions */}
+            <div className="px-6 sm:px-8 py-5 border-t border-[#C2D5E2] bg-[#F9FBFD] flex flex-wrap items-center justify-between gap-4">
+              <div className="text-xs font-mono text-[#607585]">
+                Source: <span className="text-[#1A2B38]">KadariUday/{project.repoName}</span>
               </div>
 
               <div className="flex items-center gap-3">
@@ -238,7 +228,7 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-mono flex items-center gap-2 transition-all hover:scale-105"
+                    className="px-5 py-2.5 bg-[#EAF2F7] hover:bg-[#D9EAF4] border border-[#9DB8CA] text-[#1A2B38] text-xs font-mono font-medium inline-flex items-center gap-2 transition-colors"
                   >
                     <FaGithub className="w-4 h-4" />
                     <span>View Source Code</span>
@@ -250,7 +240,7 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-secondary text-white text-xs font-mono font-bold flex items-center gap-2 transition-all shadow-[0_0_20px_rgba(0,240,255,0.4)] hover:scale-105"
+                    className="px-5 py-2.5 bg-[#1D3547] hover:bg-[#1E5F8A] text-[#F4F8FB] text-xs font-mono font-medium inline-flex items-center gap-2 transition-colors"
                   >
                     <ExternalLink className="w-4 h-4" />
                     <span>Live Demo</span>

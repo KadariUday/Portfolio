@@ -7,12 +7,10 @@ import Skills from './components/Skills';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import CustomCursor from './components/CustomCursor';
 
 function App() {
   return (
-    <div className="min-h-screen bg-[#05070c] text-white selection:bg-primary/30 selection:text-white relative">
-      <CustomCursor />
+    <div className="min-h-screen bg-[#D9EAF4] text-[#1A2B38] selection:bg-[#1E5F8A]/20 selection:text-[#1A2B38] relative">
       <Navbar />
       <main>
         <Hero />
