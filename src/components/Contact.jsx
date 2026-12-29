@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Send,
@@ -12,20 +12,24 @@ import {
   ArrowRight,
   Lock
 } from 'lucide-react';
-import { FaGithub, FaLinkedin, FaInstagram, FaYoutube } from 'react-icons/fa';
+import { FaGithub, FaLinkedin, FaInstagram, FaYoutube, FaWhatsapp } from 'react-icons/fa';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    phone: '',
     category: 'Website / App Development',
     message: ''
   });
-  const [status, setStatus] = useState({ type: '', message: '' });
+  const [contactMethod, setContactMethod] = useState('email'); // 'email' | 'whatsapp'
+  const [status, setStatus] = useState({ type: '', message: '', method: '', whatsappUrl: '', preview: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const recipientEmail = "kadariudaycl@gmail.com";
+  const whatsappNumber = "919392438853";
+  const whatsappDisplay = "+91 93924 38853";
 
   const categories = [
     "Website / App Development",
@@ -41,67 +45,181 @@ const Contact = () => {
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const buildWhatsAppUrl = (data) => {
+    const lines = [
+      `*New Portfolio Inquiry*`,
+      ``,
+      `*Name:* ${data.name.trim()}`,
+      ...(data.email.trim() ? [`*Email:* ${data.email.trim()}`] : []),
+      ...(data.phone.trim() ? [`*Phone:* ${data.phone.trim()}`] : []),
+      `*Topic:* ${data.category}`,
+      ``,
+      `*Message:*`,
+      data.message.trim()
+    ];
+    return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setStatus({ type: '', message: '', method: '', whatsappUrl: '', preview: '' });
+
+    if (contactMethod === 'whatsapp') {
+      const whatsappUrl = buildWhatsAppUrl(formData);
+      const previewLines = [
+        `Name: ${formData.name.trim()}`,
+        ...(formData.email.trim() ? [`Email: ${formData.email.trim()}`] : []),
+        ...(formData.phone.trim() ? [`Phone: ${formData.phone.trim()}`] : []),
+        `Topic: ${formData.category}`,
+        `Message: ${formData.message.trim()}`
+      ].join('\n');
+
+      // Open synchronously inside submit event so browsers don't block it as a popup
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
+      setStatus({
+        type: 'success',
+        method: 'whatsapp',
+        whatsappUrl,
+        preview: previewLines,
+        message: `WhatsApp has been opened with all your entered details pre-filled for ${whatsappDisplay}. Just tap Send in WhatsApp to deliver your message directly.`
+      });
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        category: 'Website / App Development',
+        message: ''
+      });
+      return;
+    }
+
     setIsSubmitting(true);
-    setStatus({ type: '', message: '' });
 
     try {
+      const payload = new FormData();
+      payload.append('name', formData.name.trim());
+      payload.append('email', formData.email.trim());
+      if (formData.phone.trim()) {
+        payload.append('phone', formData.phone.trim());
+      }
+      payload.append('category', formData.category);
+      payload.append('message', formData.message.trim());
+      payload.append('_subject', `Portfolio Inquiry from ${formData.name.trim()} [${formData.category}]`);
+      payload.append('_replyto', formData.email.trim());
+      payload.append('_captcha', 'false');
+      payload.append('_template', 'table');
+      if (typeof window !== 'undefined' && window.location?.href) {
+        payload.append('_url', window.location.href);
+      }
+
+      // Send as FormData (avoids JSON CORS preflight issues and omits _autoresponse,
+      // which FormSubmit disables/rejects on AJAX requests when _captcha is false)
       const response = await fetch(`https://formsubmit.co/ajax/${recipientEmail}`, {
-        method: "POST",
+        method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
+          Accept: 'application/json'
         },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          category: formData.category,
-          message: formData.message,
-          _subject: `⚡ Urgent Portfolio Inquiry from ${formData.name} [${formData.category}]`,
-          _replyto: formData.email,
-          _captcha: "false",
-          _template: "table",
-          _autoresponse: `Hi ${formData.name},\n\nThank you for reaching out to Kadari Uday! Your message regarding "${formData.category}" has been received immediately.\n\nI review all messages promptly and will get back to you shortly.\n\nIn the meantime, feel free to explore Vision Verse 24:\n• YouTube: https://www.youtube.com/@VisionVerse-2233\n• Instagram: https://www.instagram.com/vision_verse24/\n• GitHub: https://github.com/KadariUday\n\nBest regards,\nKadari Uday\nFounder, Vision Verse 24\nDirect Email: ${recipientEmail}`
-        })
+        body: payload
       });
 
-      const data = await response.json();
+      const rawText = await response.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        throw new Error('Unexpected response from mail server.');
+      }
 
-      if (response.ok && (data.success === "true" || data.success === true || response.status === 200)) {
+      const succeeded = response.ok && (data.success === 'true' || data.success === true);
+
+      if (succeeded) {
         setStatus({
           type: 'success',
-          message: `Your message has been sent immediately to ${recipientEmail}! An automated confirmation has also been dispatched to ${formData.email}.`
+          method: 'email',
+          whatsappUrl: '',
+          preview: '',
+          message: `Your message has been delivered directly to ${recipientEmail}! I will reply to ${formData.email.trim()} shortly.`
         });
         setFormData({
           name: '',
           email: '',
+          phone: '',
           category: 'Website / App Development',
           message: ''
         });
       } else {
-        throw new Error(data.message || 'Submission failed');
+        const serverMsg = typeof data.message === 'string' && data.message.trim()
+          ? data.message.trim()
+          : 'Mail service could not accept the submission right now.';
+        const needsActivation = /activat/i.test(serverMsg);
+        setStatus({
+          type: 'error',
+          method: 'email',
+          whatsappUrl: '',
+          preview: '',
+          message: needsActivation
+            ? `First-time form activation needed: please check ${recipientEmail} (Inbox or Spam) for the "Activate Form" email from FormSubmit and click it once. You can also send this message right now below.`
+            : serverMsg
+        });
       }
     } catch (error) {
-      console.error("Form submission error:", error);
+      console.error('Form submission error:', error);
       setStatus({
         type: 'error',
-        message: 'Direct transmission encountered an issue. You can click below to send directly using your email client.'
+        method: 'email',
+        whatsappUrl: '',
+        preview: '',
+        message: 'Background email sending was blocked (check internet/ad-blocker, or if running locally use a web server). You can send directly using any option below:'
       });
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  // Native HTML POST fallback to FormSubmit (bypasses CORS/AJAX restrictions)
+  const handleDirectFormSubmit = () => {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `https://formsubmit.co/${recipientEmail}`;
+    form.target = '_blank';
+    form.rel = 'noopener noreferrer';
+    form.style.display = 'none';
+
+    const fields = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      ...(formData.phone.trim() ? { phone: formData.phone.trim() } : {}),
+      category: formData.category,
+      message: formData.message.trim(),
+      _subject: `Portfolio Inquiry from ${formData.name.trim()} [${formData.category}]`,
+      _replyto: formData.email.trim(),
+      _captcha: 'false',
+      _template: 'table'
+    };
+
+    Object.entries(fields).forEach(([key, value]) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = key;
+      input.value = value;
+      form.appendChild(input);
+    });
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+  };
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const mailtoHref = `mailto:${recipientEmail}?subject=${encodeURIComponent(
-    `Portfolio Inquiry: ${formData.category || 'General'} - ${formData.name || 'Visitor'}`
-  )}&body=${encodeURIComponent(
-    `Name: ${formData.name}\nEmail: ${formData.email}\nCategory: ${formData.category}\n\nMessage:\n${formData.message}`
-  )}`;
+  const emailSubject = `Portfolio Inquiry: ${formData.category || 'General'} - ${formData.name || 'Visitor'}`;
+  const emailBody = `Name: ${formData.name}\nEmail: ${formData.email}${formData.phone ? `\nPhone: ${formData.phone}` : ''}\nCategory: ${formData.category}\n\nMessage:\n${formData.message}`;
+
+  const mailtoHref = `mailto:${recipientEmail}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+  const gmailComposeHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipientEmail)}&su=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 
   return (
     <section id="contact" className="py-20 lg:py-28 bg-[#EFE9DD] border-b border-[#CFC6B6]">
@@ -148,7 +266,7 @@ const Contact = () => {
                 </span>
               </div>
               <p className="text-xs text-[#3B5263] mt-1 leading-relaxed">
-                Emails are instantly delivered to <span className="text-[#1A2B38] font-mono font-medium">{recipientEmail}</span> with automated acknowledgment.
+                Emails are delivered directly to <span className="text-[#1A2B38] font-mono font-medium">{recipientEmail}</span>, or reach out instantly on WhatsApp.
               </p>
             </div>
           </div>
@@ -191,6 +309,24 @@ const Contact = () => {
                 )}
               </button>
             </div>
+
+            {/* Direct WhatsApp */}
+            <a
+              href={`https://wa.me/${whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-4 flex items-center gap-3.5 text-[#1A2B38] hover:text-[#2A6248] transition-colors group"
+            >
+              <FaWhatsapp className="w-4 h-4 text-[#2A6248] shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[11px] text-[#607585] font-mono block">
+                  Direct WhatsApp
+                </span>
+                <span className="text-sm font-mono font-medium truncate block">
+                  {whatsappDisplay}
+                </span>
+              </div>
+            </a>
 
             {/* Instagram */}
             <a
@@ -278,7 +414,11 @@ const Contact = () => {
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[#415666] mt-1.5">
-              Fill in the form below and your details will be immediately emailed to <strong className="font-medium text-[#1A2B38] font-mono">{recipientEmail}</strong>.
+              {contactMethod === 'whatsapp' ? (
+                <>Fill in the form below and all details will open directly in WhatsApp for <strong className="font-medium text-[#1A2B38] font-mono">{whatsappDisplay}</strong>.</>
+              ) : (
+                <>Fill in the form below and your details will be immediately emailed to <strong className="font-medium text-[#1A2B38] font-mono">{recipientEmail}</strong>.</>
+              )}
             </p>
           </div>
 
@@ -292,27 +432,59 @@ const Contact = () => {
                 className="py-10 px-6 bg-[#DCECE3] border border-[#B1D0BF] text-center space-y-5"
               >
                 <div className="w-12 h-12 rounded-full bg-[#2A6248] text-[#F4F8FB] flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-6 h-6" />
+                  {status.method === 'whatsapp' ? (
+                    <FaWhatsapp className="w-6 h-6" />
+                  ) : (
+                    <CheckCircle2 className="w-6 h-6" />
+                  )}
                 </div>
                 <div>
                   <h4 className="font-display text-2xl font-medium text-[#1A2B38] mb-2">
-                    Message Dispatched Instantly
+                    {status.method === 'whatsapp' ? 'WhatsApp Ready to Send' : 'Message Dispatched Instantly'}
                   </h4>
                   <p className="text-sm text-[#1F3443] leading-relaxed max-w-md mx-auto">
                     {status.message}
                   </p>
                 </div>
-                <div className="p-4 bg-[#F9FBFD] border border-[#B1D0BF] text-xs font-mono text-[#415666] text-left space-y-1 max-w-md mx-auto">
-                  <p>Destination: <span className="text-[#1A2B38] font-medium">{recipientEmail}</span></p>
-                  <p>Status: <span className="text-[#2A6248] font-medium">Delivered with Auto-Responder</span></p>
+                <div className="p-4 bg-[#F9FBFD] border border-[#B1D0BF] text-xs font-mono text-[#415666] text-left space-y-1.5 max-w-md mx-auto">
+                  <p>
+                    Destination:{' '}
+                    <span className="text-[#1A2B38] font-medium">
+                      {status.method === 'whatsapp' ? whatsappDisplay : recipientEmail}
+                    </span>
+                  </p>
+                  <p>
+                    Status:{' '}
+                    <span className="text-[#2A6248] font-medium">
+                      {status.method === 'whatsapp' ? 'Pre-filled in WhatsApp' : 'Delivered to Direct Inbox'}
+                    </span>
+                  </p>
+                  {status.method === 'whatsapp' && status.preview && (
+                    <pre className="pt-2 mt-2 border-t border-[#D5E3EC] whitespace-pre-wrap break-words text-[11px] text-[#3B5263] font-mono leading-relaxed">
+                      {status.preview}
+                    </pre>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setStatus({ type: '', message: '' })}
-                  className="px-6 py-2.5 bg-[#1D3547] text-[#F4F8FB] hover:bg-[#1E5F8A] text-xs font-mono transition-colors cursor-pointer"
-                >
-                  Send Another Message
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  {status.method === 'whatsapp' && status.whatsappUrl && (
+                    <a
+                      href={status.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-6 py-2.5 bg-[#2A6248] text-[#F4F8FB] hover:bg-[#1F4B36] text-xs font-mono transition-colors inline-flex items-center gap-2"
+                    >
+                      <FaWhatsapp className="w-4 h-4" />
+                      <span>Open WhatsApp Again</span>
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setStatus({ type: '', message: '', method: '', whatsappUrl: '', preview: '' })}
+                    className="px-6 py-2.5 bg-[#1D3547] text-[#F4F8FB] hover:bg-[#1E5F8A] text-xs font-mono transition-colors cursor-pointer"
+                  >
+                    Send Another Message
+                  </button>
+                </div>
               </motion.div>
             ) : (
               <motion.form
@@ -322,6 +494,40 @@ const Contact = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
               >
+                {/* Contact Channel Selector */}
+                <div>
+                  <span className="block text-[11px] font-mono uppercase tracking-wider text-[#415666] mb-2">
+                    Contact Through
+                  </span>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setContactMethod('email')}
+                      className={`py-3 px-4 border text-xs font-mono font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                        contactMethod === 'email'
+                          ? 'bg-[#1D3547] text-[#F4F8FB] border-[#1D3547]'
+                          : 'bg-[#EAF2F7] text-[#415666] border-[#B9D0DE] hover:border-[#1E5F8A] hover:text-[#1A2B38]'
+                      }`}
+                    >
+                      <Mail className="w-4 h-4" />
+                      <span>Email</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setContactMethod('whatsapp')}
+                      className={`py-3 px-4 border text-xs font-mono font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                        contactMethod === 'whatsapp'
+                          ? 'bg-[#2A6248] text-[#F4F8FB] border-[#2A6248]'
+                          : 'bg-[#EAF2F7] text-[#415666] border-[#B9D0DE] hover:border-[#2A6248] hover:text-[#2A6248]'
+                      }`}
+                    >
+                      <FaWhatsapp className="w-4 h-4" />
+                      <span>WhatsApp</span>
+                    </button>
+                  </div>
+                </div>
+
                 <div className="grid sm:grid-cols-2 gap-5">
                   <div>
                     <label htmlFor="name" className="block text-[11px] font-mono uppercase tracking-wider text-[#415666] mb-2">
@@ -341,7 +547,12 @@ const Contact = () => {
 
                   <div>
                     <label htmlFor="email" className="block text-[11px] font-mono uppercase tracking-wider text-[#415666] mb-2">
-                      Your Email Address <span className="text-[#1E5F8A]">*</span>
+                      Your Email Address{' '}
+                      {contactMethod === 'email' ? (
+                        <span className="text-[#1E5F8A]">*</span>
+                      ) : (
+                        <span className="text-[#607585] normal-case">(optional)</span>
+                      )}
                     </label>
                     <input
                       type="email"
@@ -349,12 +560,30 @@ const Contact = () => {
                       name="email"
                       value={formData.email}
                       onChange={handleChange}
-                      required
+                      required={contactMethod === 'email'}
                       className="w-full bg-[#EAF2F7] border border-[#B9D0DE] px-4 py-3 text-[#1A2B38] text-sm placeholder-[#6E8494] focus:outline-none focus:border-[#1E5F8A] focus:bg-[#FFFFFF] transition-colors font-mono"
                       placeholder="you@example.com"
                     />
                   </div>
                 </div>
+
+                {/* Optional Phone Field (especially helpful for WhatsApp inquiries) */}
+                {contactMethod === 'whatsapp' && (
+                  <div>
+                    <label htmlFor="phone" className="block text-[11px] font-mono uppercase tracking-wider text-[#415666] mb-2">
+                      Your Phone Number <span className="text-[#607585] normal-case">(optional)</span>
+                    </label>
+                    <input
+                      type="tel"
+                      id="phone"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      className="w-full bg-[#EAF2F7] border border-[#B9D0DE] px-4 py-3 text-[#1A2B38] text-sm placeholder-[#6E8494] focus:outline-none focus:border-[#2A6248] focus:bg-[#FFFFFF] transition-colors font-mono"
+                      placeholder="+91 98765 43210"
+                    />
+                  </div>
+                )}
 
                 <div>
                   <label htmlFor="category" className="block text-[11px] font-mono uppercase tracking-wider text-[#415666] mb-2">
@@ -392,27 +621,54 @@ const Contact = () => {
                 </div>
 
                 {status.type === 'error' && (
-                  <div className="p-4 bg-[#F5E4DE] border border-[#D4A99A] text-[#6E2C18] text-xs space-y-2.5">
-                    <div className="flex items-start gap-2 font-medium">
+                  <div className="p-4 bg-[#F5E4DE] border border-[#D4A99A] text-[#6E2C18] text-xs space-y-3">
+                    <div className="flex items-start gap-2 font-medium leading-relaxed">
                       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>{status.message}</span>
                     </div>
-                    <a
-                      href={mailtoHref}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1D3547] text-[#F4F8FB] hover:bg-[#1E5F8A] font-mono transition-colors"
-                    >
-                      <span>Open in Mail App &amp; Send to {recipientEmail}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </a>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={handleDirectFormSubmit}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#1D3547] text-[#F4F8FB] hover:bg-[#1E5F8A] font-mono transition-colors cursor-pointer"
+                      >
+                        <span>Send via Direct Form</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                      <a
+                        href={gmailComposeHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#F9FBFD] border border-[#D4A99A] text-[#6E2C18] hover:border-[#6E2C18] font-mono transition-colors"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>Open in Gmail</span>
+                      </a>
+                      <a
+                        href={mailtoHref}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#F9FBFD] border border-[#D4A99A] text-[#6E2C18] hover:border-[#6E2C18] font-mono transition-colors"
+                      >
+                        <span>Mail App</span>
+                      </a>
+                    </div>
                   </div>
                 )}
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-4 bg-[#1D3547] hover:bg-[#1E5F8A] text-[#F4F8FB] font-medium text-sm transition-colors flex items-center justify-center gap-2.5 group disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+                  className={`w-full py-4 text-[#F4F8FB] font-medium text-sm transition-colors flex items-center justify-center gap-2.5 group disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer ${
+                    contactMethod === 'whatsapp'
+                      ? 'bg-[#2A6248] hover:bg-[#1F4B36]'
+                      : 'bg-[#1D3547] hover:bg-[#1E5F8A]'
+                  }`}
                 >
-                  {isSubmitting ? (
+                  {contactMethod === 'whatsapp' ? (
+                    <>
+                      <FaWhatsapp className="w-4 h-4" />
+                      <span>Send via WhatsApp ({whatsappDisplay})</span>
+                    </>
+                  ) : isSubmitting ? (
                     <>
                       <div className="w-4 h-4 border-2 border-[#F4F8FB]/30 border-t-[#F4F8FB] rounded-full animate-spin" />
                       <span>Sending to {recipientEmail}...</span>
@@ -427,7 +683,11 @@ const Contact = () => {
 
                 <p className="text-[11px] text-center text-[#607585] font-mono flex items-center justify-center gap-1.5">
                   <Lock className="w-3 h-3" />
-                  <span>Fast &amp; secure submission directly routed to {recipientEmail}</span>
+                  {contactMethod === 'whatsapp' ? (
+                    <span>Pre-fills your data directly into WhatsApp for {whatsappDisplay}</span>
+                  ) : (
+                    <span>Fast &amp; secure submission directly routed to {recipientEmail}</span>
+                  )}
                 </p>
               </motion.form>
             )}
